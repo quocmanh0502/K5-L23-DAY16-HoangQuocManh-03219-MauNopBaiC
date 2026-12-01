@@ -89,28 +89,126 @@ Trong các dòng minh họa, cặp đối chứng gần trùng còn cặp đề 
 
 ## Khung báo cáo nộp bài
 
-Điền nội dung thật dưới từng mục sau.
+> **Trạng thái: nộp một phần (`partial`).** Đã xong bài toán, luật so sánh, công cụ và kiểm thử. **Chưa chọn ảnh, chưa duyệt bằng mắt, chưa có số liệu so sánh hai cách.** `selected.csv` và `pairs.csv` vì vậy chỉ có tiêu đề. Không có số nào trong báo cáo này là kết quả so sánh.
 
 ### Vấn đề và nghiên cứu
 
-[Nêu phạm vi, giả thuyết, ít nhất một tài liệu kỹ thuật đáng tin cậy đã đọc và lý do chọn phương pháp.]
+**Phạm vi.** Với ngân sách K = 20 ảnh, so sánh hai cách chọn ảnh từ cùng một kho ảnh đường phố. Bài không huấn luyện mô hình và không kết luận về độ chính xác của mô hình.
+
+**Câu hỏi.** Chọn theo "đa dạng + khó" có phủ nhiều cảnh hơn, ít cặp gần trùng hơn chọn ngẫu nhiên không, và tỷ lệ mẫu khó thay đổi ra sao?
+
+**Giả thuyết.** Ít cặp gần trùng hơn, nhiều cảnh hơn, mẫu khó không giảm. Giả thuyết chưa được kiểm.
+
+**Phương pháp.** Chia kho thành 20 cụm bằng k-means trên embedding ResNet50, rồi mỗi cụm lấy ảnh có điểm khó cao nhất. Đã cân nhắc hai phương án khác:
+
+| Phương án | Lý do không chọn |
+|---|---|
+| Lọc 100 ảnh khó nhất rồi k-center | Thêm một tham số, dễ chọn ảnh dị biệt |
+| Tổng có trọng số của độ khó và đa dạng | Trọng số khó biện minh, dễ bị chỉnh theo kết quả |
+
+**Tài liệu liên quan.** O. Sener, S. Savarese, *Active Learning for Convolutional Neural Networks: A Core-Set Approach*, ICLR 2018, arXiv:1708.00489. Tài liệu này đặt việc chọn ảnh thành bài toán core-set và là cơ sở của phương án k-center nêu trên. Trạng thái: đã xác định, chưa ghi nhận phần đọc và nhận xét của người làm.
 
 ### Dữ liệu và quyền sử dụng
 
-[Nêu lý do chọn dữ liệu, cách chia tập, số mẫu hoặc số cảnh và những giới hạn. Ghi quyền của dữ liệu, nhãn và mô hình nếu dùng. Nếu tự thu dữ liệu, mô tả cách xin đồng ý, bảo vệ người tham gia và giới hạn quyền xem. Ghi rõ nguồn nếu dùng dữ liệu diễn cảnh hoặc mô phỏng.]
+**Nguồn.** KITTI Raw Data, ngày 2011_09_26, bản synced+rectified, camera `image_02`. Chọn KITTI vì có khung hình liên tiếp (sinh cặp gần trùng tự nhiên) và có mã đoạn lái xe để đếm cảnh.
+
+**Kho dự kiến.** Mười đoạn 0001, 0002, 0005, 0017, 0020, 0035, 0046, 0048, 0052, 0060, lấy mọi khung có chỉ số chia hết cho 3. Mỗi đoạn là một cảnh.
+
+**Kho hiện có.** 1/10 đoạn (0048), 8 ảnh, mỗi ảnh 1242×375. Đã liệt kê trong `data_manifest.csv` với `role=excluded`, vì bước xác nhận quyền chưa được ghi.
+
+**Quyền dữ liệu.** Trang chủ KITTI (https://www.cvlibs.net/datasets/kitti/, đọc ngày 2026-11-30) ghi giấy phép CC BY-NC-SA 3.0 và chỉ dùng cho mục đích học thuật. Trang tải yêu cầu đăng nhập. Repo không chứa ảnh KITTI.
+
+**Quyền mô hình.** Dự kiến dùng trọng số ResNet50 `IMAGENET1K_V2` và Faster R-CNN ResNet50-FPN `COCO_V1` của torchvision. Trọng số chưa được tải, điều khoản của chúng chưa được kiểm và sẽ kiểm trước khi chạy.
+
+**Chia tập.** Không huấn luyện nên không chia train/test. Bước chọn chỉ đọc ảnh, không đọc nhãn hay mã đoạn.
+
+**Giới hạn.** Các đoạn được chọn vì nhẹ, không đại diện cho toàn bộ KITTI. Số khung giữa các đoạn không đều. Một đoạn dài có thể chứa nhiều nơi.
 
 ### Cài đặt và chạy lại
 
-[Ghi phiên bản thư viện, lệnh hoặc thứ tự ô notebook, cấu hình và một bước có thể chạy lại khi demo.]
+Python 3.12, các thư viện trong `requirements.txt`. torch và torchvision trên máy làm bài là bản `cu121`, chạy với RTX 3050 4 GB và có đường lùi sang CPU.
+
+```powershell
+pip install -r requirements.txt
+python -m pytest tests -q -W ignore
+
+python src/prepare.py extract "<đường dẫn>\2011_09_26_drive_0048_sync.zip"   # lặp cho từng đoạn
+python src/prepare.py manifest --access-date <YYYY-MM-DD> --drive-date 0048=2026-11-30
+python src/prepare.py confirm --checker "<tên>" --date <YYYY-MM-DD> --share <yes|no|review>
+python src/features.py          # embedding và điểm khó
+python src/choose.py            # 20 ảnh mỗi cách, seed 16
+python src/review.py sheets     # duyệt work/review.html, chép phiếu vào evidence/
+python src/review.py second     # vài giờ sau: duyệt work/review2.html
+python src/review.py export
+python src/evaluate.py
+python src/validate.py
+```
+
+Cấu hình và các luật nằm trong `submission.json`, ghi trước khi chọn ảnh. **Bước chạy lại được khi demo:** lệnh `extract` với đoạn 0048, kỳ vọng in ra `Đã trích 8 ảnh`.
 
 ### Đối chứng và kết quả
 
-[Nêu đối chứng, điều kiện so sánh, bảng kết quả, đơn vị đếm và đường dẫn tới bằng chứng. Ghi tử số và mẫu số với các tỷ lệ.]
+**Điều kiện so sánh.**
+
+| | Đối chứng (baseline) | Đề xuất (proposed) |
+|---|---|---|
+| Kho, K | Cùng kho, K = 20 | Cùng kho, K = 20 |
+| Cách chọn | Ngẫu nhiên không hoàn lại | Mỗi cụm lấy ảnh khó nhất |
+| Seed | 16 | 16 |
+
+Điểm khó của ảnh là tổng `1 − |2s − 1|` trên các khung phát hiện người và xe có độ tin cậy s từ 0,05. Điểm này chỉ dùng để chọn. Mẫu khó được xác minh bằng mắt, cặp gần trùng kiểm đủ 190 cặp mỗi cách, phiếu duyệt trộn và giấu tên cách chọn. Số cảnh đếm theo mã đoạn, không đếm theo cụm, vì mỗi cụm lấy một ảnh nên số cụm luôn đạt tối đa.
+
+**Kết quả so sánh: chưa có.**
+
+| Chỉ số | Đối chứng | Đề xuất |
+|---|---|---|
+| Số cảnh | chưa đo | chưa đo |
+| Cặp gần trùng / 190 | chưa đo | chưa đo |
+| Mẫu khó / 20 | chưa đo | chưa đo |
+
+**Phần đã kiểm chứng.**
+
+| Nội dung | Kết quả |
+|---|---|
+| Test tự động | 122/122 đạt |
+| Chạy hết các bước bằng ảnh giả và trọng số ngẫu nhiên | Chạy được, chỉ kiểm công cụ |
+| Trích đoạn KITTI thật 0048 | 8 ảnh, cả 8 mở được |
+| Rà soát độc lập bằng một phiên AI khác | 8 lỗi quan trọng, đã sửa kèm test tái hiện |
 
 ### Phân tích lỗi và bước tiếp theo
 
-[Mô tả ít nhất một ca sai hoặc một giới hạn của phương pháp. Nêu cách xử lý hoặc cách kiểm chứng tiếp.]
+**Bước bị dừng.** Tạo kho ảnh (bước 1). Log của `manifest` ngày 2026-12-01:
+
+```
+Manifest có 8 ảnh. Đoạn thiếu: ['0001', '0002', '0005', '0017', '0020', '0035', '0046', '0052', '0060']
+```
+
+Log của `features.py` ngày 2026-12-01:
+
+```
+LỖI: Kho trống. Hãy chạy prepare.py confirm sau khi kiểm quyền
+```
+
+**Nguyên nhân.** Quyền dùng chưa được xác nhận nên cả 8 ảnh còn `excluded`. Kể cả khi đã xác nhận, mới tải được 1/10 đoạn, tức 8 ảnh, trong khi cần ít nhất 20 ảnh để chọn K = 20. Phần còn lại khoảng 3,84 GB. Không hạ K hay lấy dày khung của một đoạn để lấp chỗ trống, vì khi đó chỉ có một cảnh và phép so sánh không còn ý nghĩa.
+
+**Một lỗi đã gặp và sửa.** Tiền xử lý mặc định của ResNet50 cắt phần giữa, trong khi ảnh KITTI rất dẹt, nên mô hình chỉ thấy khoảng 29% bề ngang. Hai ảnh khác nhau ở hai bên đường có thể bị coi là giống nhau. Đã đổi sang thu nhỏ giữ tỷ lệ, không cắt, và thêm test.
+
+**Giới hạn của phương pháp.**
+- Cụm toàn ảnh dễ vẫn chiếm một suất.
+- Điểm khó lấy tổng nên thiên về ảnh đông vật thể.
+- Chọn ngẫu nhiên có thể đã phủ gần hết 10 đoạn, nên số cảnh có thể khó phân biệt hai cách.
+- Một người duyệt và người đó biết thuật toán. Mẫu nhỏ, không kết luận thống kê.
+
+**Bước tiếp theo.** Tải đủ đoạn, xác nhận quyền, chọn ảnh, duyệt hai lượt, tính chỉ số, phân tích một ca sai từ kết quả thật.
 
 ### Demo và đóng góp
 
-[Ghi mỗi thành viên làm gì, bước đã demo và lời giải thích một ca sai. Nếu có thử thách bổ sung, dẫn tới phần minh chứng.]
+**Đóng góp.** Bài làm cá nhân (mã 03219).
+
+| Việc | Người thực hiện |
+|---|---|
+| Chọn đề, sơ đồ pipeline ban đầu, duyệt thiết kế, tải dữ liệu | Người làm |
+| Bản thiết kế, mã nguồn, test, slide và bản nháp báo cáo | Trợ lý AI (Claude), theo phương án người làm duyệt |
+| Xác nhận quyền, duyệt bằng mắt | Người làm, chưa thực hiện |
+
+**Demo.** Slide ở `slides/thuyet-trinh.html`. Phần demo chạy được là trích đoạn 0048 và chạy test. Chưa có ca sai từ kết quả thật để giải thích, nên phần demo giải thích lỗi cắt ảnh nêu ở trên.

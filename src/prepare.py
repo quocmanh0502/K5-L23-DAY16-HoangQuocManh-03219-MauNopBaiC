@@ -49,7 +49,8 @@ def extract_drive(zip_path, out_dir, min_free=1_500_000_000):
         return [path.replace(out_dir / path.name) for path in saved]
 
 
-def build_manifest(image_paths, access_date=""):
+def build_manifest(image_paths, access_date="", drive_dates=None):
+    drive_dates = drive_dates or {}
     rows = []
     for path in sorted(image_paths):
         _, drive, frame = path.stem.split("-")
@@ -60,7 +61,7 @@ def build_manifest(image_paths, access_date=""):
             "source_url": "https://www.cvlibs.net/datasets/kitti/raw_data.php",
             "source_version": f"{DATE} synced+rectified",
             "source_item_id": f"{DATE}/{sync}/image_02/data/{int(frame):010d}.png",
-            "access_date": access_date,
+            "access_date": drive_dates.get(drive, access_date),
             "license_ref": "CC BY-NC-SA 3.0",
             "rights_status": "review",
             "approved_use": "lab",
@@ -90,6 +91,17 @@ def check_date(text):
         raise ValueError(f"Ngày phải dạng YYYY-MM-DD: {text}") from None
 
 
+def parse_drive_dates(items):
+    """["0048=2026-11-30"] -> {"0048": "2026-11-30"}"""
+    out = {}
+    for item in items:
+        drive, _, date = item.partition("=")
+        if drive not in DRIVES:
+            raise ValueError(f"--drive-date: đoạn lạ {drive}")
+        out[drive] = check_date(date)
+    return out
+
+
 def confirm_rights(df, checker, date, share):
     if share not in ("yes", "no", "review"):
         raise ValueError("--share chỉ nhận yes, no hoặc review")
@@ -110,6 +122,8 @@ def main():
     cmd.add_argument("zip", type=Path)
     cmd = sub.add_parser("manifest")
     cmd.add_argument("--access-date", required=True, help="ngày tải, YYYY-MM-DD")
+    cmd.add_argument("--drive-date", action="append", default=[], metavar="ĐOẠN=NGÀY",
+                     help="ngày tải riêng của một đoạn, dùng nhiều lần được")
     cmd = sub.add_parser("confirm")
     cmd.add_argument("--checker", required=True)
     cmd.add_argument("--date", required=True)
@@ -124,7 +138,8 @@ def main():
             if not paths:
                 raise ValueError("Chưa có ảnh, hãy chạy extract trước")
             found = {path.stem.split("-")[1] for path in paths}
-            write_new_manifest(build_manifest(paths, check_date(args.access_date)), MANIFEST)
+            dates = parse_drive_dates(args.drive_date)
+            write_new_manifest(build_manifest(paths, check_date(args.access_date), dates), MANIFEST)
             print(f"Manifest có {len(paths)} ảnh. Đoạn thiếu: {sorted(set(DRIVES) - found) or 'không'}")
         else:
             df = read_csv(MANIFEST)

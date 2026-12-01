@@ -117,3 +117,19 @@ def test_manifest_not_overwritten_after_confirm(tmp_path):
     write_csv(confirm_rights(df, "A", "2026-12-01", "no"), path)
     with pytest.raises(FileExistsError):
         write_new_manifest(df, path)
+
+
+def test_drive_specific_access_date(tmp_path):
+    from prepare import parse_drive_dates
+    paths = [tmp_path / f"kitti-{d}-000000.png" for d in ("0048", "0052")]
+    for p in paths:
+        p.write_bytes(b"x")
+    dates = parse_drive_dates(["0048=2026-11-30"])
+    assert build_manifest(paths, "2026-12-01", dates).access_date.tolist() == ["2026-11-30", "2026-12-01"]
+
+
+@pytest.mark.parametrize("item", ["0009=2026-11-30", "0048", "0048=30/11/2026"])
+def test_drive_date_rejects(item):
+    from prepare import parse_drive_dates
+    with pytest.raises(ValueError):
+        parse_drive_dates([item])
