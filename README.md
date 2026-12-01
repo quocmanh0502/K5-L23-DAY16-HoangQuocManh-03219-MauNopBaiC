@@ -203,7 +203,7 @@ LỖI: Kho trống. Hãy chạy prepare.py confirm sau khi kiểm quyền
 
 ### Demo và đóng góp
 
-**Đóng góp.** Bài làm cá nhân (mã 03219), Lab Coach đã cho phép làm một mình.
+**Đóng góp.** Bài làm cá nhân (mã 03219). Tác giả: quocmanh0502.
 
 | Việc | Người thực hiện |
 |---|---|
