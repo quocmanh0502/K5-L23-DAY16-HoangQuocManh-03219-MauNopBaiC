@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - K = 20; seed = 16; 190 cặp mỗi cách; khung có chỉ số chia hết cho 3; camera `image_02`.
-- Đoạn: 0001 0002 0005 0017 0020 0035 0046 0048 0052 0060 (ngày 2011_09_26).
+- Đoạn: 0001 0002 0020 0048 0052 0060 (ngày 2011_09_26).
 - `choose.py` không đọc nhãn, `group_id` hay mã đoạn.
 - Script không tải KITTI. Claude không điền kết quả duyệt mắt hay xác nhận quyền.
 - Giữ nguyên tên tệp và tiêu đề cột của mẫu nộp. CSV UTF-8, cờ `true`/`false`.

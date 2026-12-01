@@ -4,7 +4,7 @@
   "track": "C",
   "status": "partial",
   "protocol": {
-    "pool": "KITTI Raw 2011_09_26 synced+rectified, camera image_02, mọi khung có chỉ số chia hết cho 3, các đoạn 0001 0002 0005 0017 0020 0035 0046 0048 0052 0060",
+    "pool": "KITTI Raw 2011_09_26 synced+rectified, camera image_02, mọi khung có chỉ số chia hết cho 3, các đoạn 0001 0002 0020 0048 0052 0060",
     "evaluation_unit": "image",
     "baseline": {
       "name": "Chọn ngẫu nhiên không hoàn lại",

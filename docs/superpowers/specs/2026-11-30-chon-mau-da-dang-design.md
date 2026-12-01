@@ -16,6 +16,8 @@ Người làm: một người. Cần đủ tệp theo mẫu nộp, chạy lại 
 
 **[Chốt]** KITTI Raw, bản synced+rectified, camera 02.
 
+**Cập nhật 2026-12-01 [Chốt]:** chỉ dùng sáu đoạn 0001, 0002, 0020, 0048, 0052, 0060. Kho giảm từ 10 xuống 6 đoạn ngày 2026-12-01 vì dung lượng tải (dùng mạng di động). Quyết định có trước khi chấm điểm và chọn ảnh, khi mới có 8 ảnh của đoạn 0048. Phần dưới là kho mười đoạn ban đầu, giữ lại để đối chiếu.
+
 **[Đề xuất]** Mười đoạn ngày 2011_09_26. Dung lượng zip đo bằng HTTP HEAD ngày 2026-11-30:
 
 | Đoạn | MB | Đoạn | MB |

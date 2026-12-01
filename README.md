@@ -106,19 +106,19 @@ Trong các dòng minh họa, cặp đối chứng gần trùng còn cặp đề 
 | Lọc 100 ảnh khó nhất rồi k-center | Thêm một tham số, dễ chọn ảnh dị biệt |
 | Tổng có trọng số của độ khó và đa dạng | Trọng số khó biện minh, dễ bị chỉnh theo kết quả |
 
-**Tài liệu liên quan.** O. Sener, S. Savarese, *Active Learning for Convolutional Neural Networks: A Core-Set Approach*, ICLR 2018, arXiv:1708.00489. Tài liệu này đặt việc chọn ảnh thành bài toán core-set và là cơ sở của phương án k-center nêu trên. Trạng thái: đã xác định, chưa ghi nhận phần đọc và nhận xét của người làm.
+**Tài liệu liên quan.** O. Sener, S. Savarese, *Active Learning for Convolutional Neural Networks: A Core-Set Approach*, ICLR 2018, arXiv:1708.00489. Tài liệu này đặt việc chọn ảnh thành bài toán core-set và là cơ sở của phương án k-center nêu trên. Trích dẫn và phần tóm tắt đã đối chiếu với trang arXiv ngày 2026-12-01 bằng trợ lý AI. Phần đọc và nhận xét của người làm: chưa ghi nhận.
 
 ### Dữ liệu và quyền sử dụng
 
 **Nguồn.** KITTI Raw Data, ngày 2011_09_26, bản synced+rectified, camera `image_02`. Chọn KITTI vì có khung hình liên tiếp (sinh cặp gần trùng tự nhiên) và có mã đoạn lái xe để đếm cảnh.
 
-**Kho dự kiến.** Mười đoạn 0001, 0002, 0005, 0017, 0020, 0035, 0046, 0048, 0052, 0060, lấy mọi khung có chỉ số chia hết cho 3. Mỗi đoạn là một cảnh.
+**Kho dự kiến.** Sáu đoạn 0001, 0002, 0020, 0048, 0052, 0060, lấy mọi khung có chỉ số chia hết cho 3. Mỗi đoạn là một cảnh. Kho giảm từ 10 xuống 6 đoạn ngày 2026-12-01 vì dung lượng tải (dùng mạng di động). Quyết định có trước khi chấm điểm và chọn ảnh, khi mới có 8 ảnh của đoạn 0048.
 
-**Kho hiện có.** 1/10 đoạn (0048), 8 ảnh, mỗi ảnh 1242×375. Đã liệt kê trong `data_manifest.csv` với `role=excluded`, vì bước xác nhận quyền chưa được ghi.
+**Kho hiện có.** 1/6 đoạn (0048), 8 ảnh, mỗi ảnh 1242×375. Đã liệt kê trong `data_manifest.csv` với `role=excluded`, vì bước xác nhận quyền chưa được ghi.
 
 **Quyền dữ liệu.** Trang chủ KITTI (https://www.cvlibs.net/datasets/kitti/, đọc ngày 2026-11-30) ghi giấy phép CC BY-NC-SA 3.0 và chỉ dùng cho mục đích học thuật. Trang tải yêu cầu đăng nhập. Repo không chứa ảnh KITTI.
 
-**Quyền mô hình.** Dự kiến dùng trọng số ResNet50 `IMAGENET1K_V2` và Faster R-CNN ResNet50-FPN `COCO_V1` của torchvision. Trọng số chưa được tải, điều khoản của chúng chưa được kiểm và sẽ kiểm trước khi chạy.
+**Quyền mô hình.** Dự kiến dùng trọng số ResNet50 `IMAGENET1K_V2` và Faster R-CNN ResNet50-FPN `COCO_V1` của torchvision. Mã torchvision theo giấy phép BSD 3-Clause. README của torchvision (https://github.com/pytorch/vision, đọc ngày 2026-12-01) không nêu một giấy phép chung cho trọng số, mà ghi rằng trọng số có thể mang điều khoản riêng theo dữ liệu huấn luyện và người dùng tự xác định quyền. Trọng số chưa được tải, việc dùng chúng cho mục đích học tập chờ người làm xác nhận.
 
 **Chia tập.** Không huấn luyện nên không chia train/test. Bước chọn chỉ đọc ảnh, không đọc nhãn hay mã đoạn.
 
@@ -180,7 +180,7 @@ Cấu hình và các luật nằm trong `submission.json`, ghi trước khi ch�
 **Bước bị dừng.** Tạo kho ảnh (bước 1). Log của `manifest` ngày 2026-12-01:
 
 ```
-Manifest có 8 ảnh. Đoạn thiếu: ['0001', '0002', '0005', '0017', '0020', '0035', '0046', '0052', '0060']
+Manifest có 8 ảnh. Đoạn thiếu: ['0001', '0002', '0020', '0052', '0060']
 ```
 
 Log của `features.py` ngày 2026-12-01:
@@ -189,21 +189,21 @@ Log của `features.py` ngày 2026-12-01:
 LỖI: Kho trống. Hãy chạy prepare.py confirm sau khi kiểm quyền
 ```
 
-**Nguyên nhân.** Quyền dùng chưa được xác nhận nên cả 8 ảnh còn `excluded`. Kể cả khi đã xác nhận, mới tải được 1/10 đoạn, tức 8 ảnh, trong khi cần ít nhất 20 ảnh để chọn K = 20. Phần còn lại khoảng 3,84 GB. Không hạ K hay lấy dày khung của một đoạn để lấp chỗ trống, vì khi đó chỉ có một cảnh và phép so sánh không còn ý nghĩa.
+**Nguyên nhân.** Quyền dùng chưa được xác nhận nên cả 8 ảnh còn `excluded`. Kể cả khi đã xác nhận, mới tải được 1/6 đoạn, tức 8 ảnh, trong khi cần ít nhất 20 ảnh để chọn K = 20. Phần còn lại khoảng 1,73 GB. Không hạ K hay lấy dày khung của một đoạn để lấp chỗ trống, vì khi đó chỉ có một cảnh và phép so sánh không còn ý nghĩa.
 
 **Một lỗi đã gặp và sửa.** Tiền xử lý mặc định của ResNet50 cắt phần giữa, trong khi ảnh KITTI rất dẹt, nên mô hình chỉ thấy khoảng 29% bề ngang. Hai ảnh khác nhau ở hai bên đường có thể bị coi là giống nhau. Đã đổi sang thu nhỏ giữ tỷ lệ, không cắt, và thêm test.
 
 **Giới hạn của phương pháp.**
 - Cụm toàn ảnh dễ vẫn chiếm một suất.
 - Điểm khó lấy tổng nên thiên về ảnh đông vật thể.
-- Chọn ngẫu nhiên có thể đã phủ gần hết 10 đoạn, nên số cảnh có thể khó phân biệt hai cách.
+- Chọn ngẫu nhiên có thể đã phủ gần hết 6 đoạn, nên số cảnh có thể khó phân biệt hai cách.
 - Một người duyệt và người đó biết thuật toán. Mẫu nhỏ, không kết luận thống kê.
 
 **Bước tiếp theo.** Tải đủ đoạn, xác nhận quyền, chọn ảnh, duyệt hai lượt, tính chỉ số, phân tích một ca sai từ kết quả thật.
 
 ### Demo và đóng góp
 
-**Đóng góp.** Bài làm cá nhân (mã 03219).
+**Đóng góp.** Bài làm cá nhân (mã 03219), Lab Coach đã cho phép làm một mình.
 
 | Việc | Người thực hiện |
 |---|---|

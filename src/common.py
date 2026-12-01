@@ -6,7 +6,7 @@ import pandas as pd
 K = 20
 SEED = 16
 DATE = "2011_09_26"
-DRIVES = ["0001", "0002", "0005", "0017", "0020", "0035", "0046", "0048", "0052", "0060"]
+DRIVES = ["0001", "0002", "0020", "0048", "0052", "0060"]
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / "work"
