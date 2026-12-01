@@ -1,0 +1,23 @@
+{
+  "schema": "day16-codex-v1",
+  "group_id": "",
+  "track": "C",
+  "status": "draft",
+  "protocol": {
+    "pool": "KITTI Raw 2011_09_26 synced+rectified, camera image_02, mọi khung có chỉ số chia hết cho 3, các đoạn 0001 0002 0005 0017 0020 0035 0046 0048 0052 0060",
+    "evaluation_unit": "image",
+    "baseline": {
+      "name": "Chọn ngẫu nhiên không hoàn lại",
+      "seed": 16
+    },
+    "proposed": {
+      "name": "K-means 20 cụm trên embedding ResNet50, mỗi cụm lấy ảnh có điểm khó Faster R-CNN cao nhất",
+      "seed": 16
+    },
+    "split_rule": "Hai cách chọn từ cùng một kho ứng viên, cùng K. Bước chọn chỉ đọc ảnh, không đọc nhãn hay mã đoạn. Không huấn luyện mô hình nên không chia train/test.",
+    "verification_rule": "Một người duyệt bằng mắt trên phiếu đã trộn, dùng mã ẩn, không hiện cách chọn, điểm hay cụm. Cảnh là mã đoạn lái xe của KITTI. Duyệt lại 10 ảnh và 20 cặp sau ít nhất vài giờ để báo tỷ lệ nhất quán.",
+    "k": 20,
+    "pair_review_rule": "Kiểm đủ 190 cặp của mỗi cách. Gần trùng: cùng địa điểm và góc nhìn, bố cục và các vật chính gần như không đổi.",
+    "hard_sample_rule": "Có ít nhất một xe, người đi bộ hoặc người đi xe bị che một phần trở lên bởi vật khác và vẫn nhận ra được. Bị cắt ở mép ảnh không tính."
+  }
+}

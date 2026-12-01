@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề C · Chọn mẫu đa dạng trong ngân sách gán nhãn</title>
+<style>
+  :root { --ink: #17252f; --soft: #566872; --line: #cbd5d9; --paper: #f7f8f5; --teal: #0b6b6b; --pale: #dfeeec; --amber: #b4560b; --sand: #fbeedd; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0e171d; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+  section { position: absolute; inset: 0; background: var(--paper); padding: 52px 72px 60px; display: none; flex-direction: column; }
+  section.on { display: flex; }
+  h1 { font-size: 56px; line-height: 1.15; margin: 0 0 24px; max-width: 1000px; }
+  h2 { font-size: 38px; line-height: 1.2; margin: 0 0 28px; }
+  p, li, td, th { font-size: 24px; line-height: 1.42; }
+  p { margin: 0 0 16px; }
+  ul, ol { margin: 0; padding-left: 30px; }
+  li { margin-bottom: 12px; }
+  .soft { color: var(--soft); }
+  .big { font-size: 32px; line-height: 1.4; }
+  .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .box { border: 2px solid var(--line); border-radius: 10px; padding: 22px 26px; background: #fff; }
+  .box h3 { margin: 0 0 10px; font-size: 26px; }
+  .box.teal { border-color: var(--teal); background: var(--pale); }
+  .box.amber { border-color: var(--amber); background: var(--sand); }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { text-align: left; padding: 10px 16px; border: 1px solid var(--line); font-size: 22px; }
+  th { background: var(--pale); }
+  tr.hit td { background: var(--sand); font-weight: 600; }
+  .note { margin-top: 18px; font-size: 20px; color: var(--soft); }
+  code { font-family: Consolas, monospace; font-size: .92em; }
+  pre { margin: 0 0 14px; padding: 16px 20px; background: #16242c; color: #e8f1f0; border-radius: 8px; font: 21px/1.45 Consolas, monospace; }
+  .formula { font: 600 34px Consolas, monospace; color: var(--teal); margin: 4px 0 16px; }
+  .flow { width: 100%; }
+  .flow text { font: 20px "Segoe UI", sans-serif; fill: var(--ink); text-anchor: middle; }
+  .page { position: absolute; right: 32px; bottom: 20px; font-size: 18px; color: var(--soft); }
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; padding: 16px 28px; background: #16242cf2; color: #fff; font-size: 20px; line-height: 1.45; display: none; }
+  #notes.on { display: block; }
+  aside { display: none; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; background: none; }
+    #stage { position: static; transform: none !important; width: auto; height: auto; }
+    section { display: flex; position: relative; width: 1280px; height: 720px; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #notes { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section>
+  <div class="grow">
+    <h1>Chọn mẫu đa dạng trong ngân sách gán nhãn</h1>
+    <p class="big">Chỉ đủ tiền gán nhãn 20 ảnh. Nên chọn 20 ảnh nào?</p>
+    <p class="soft">Day 16 · Đề C · Bài làm cá nhân</p>
+    <p class="soft">Báo cáo tiến độ: bài toán, phương pháp và công cụ. Chưa có kết quả so sánh.</p>
+  </div>
+  <aside>Em làm Đề C. Hôm nay em trình bày bài toán, cách làm và phần công cụ đã xong. Kết quả so sánh hai cách em chưa có, vì còn thiếu dữ liệu và phần duyệt bằng mắt.</aside>
+</section>
+
+<section>
+  <h2>Gán nhãn tốn tiền, nên phải chọn ảnh</h2>
+  <div class="two">
+    <div class="box"><h3>Đầu vào</h3><p>Một kho ảnh chưa gán nhãn và ngân sách K = 20 ảnh.</p></div>
+    <div class="box"><h3>Đầu ra</h3><p>Danh sách 20 ảnh, xếp hạng từ 1 đến 20.</p></div>
+  </div>
+  <div class="grow">
+    <p class="big">Một ảnh đáng gán nhãn khi:</p>
+    <ul>
+      <li><b>Khó:</b> mô hình dễ sai, ví dụ xe bị che một phần.</li>
+      <li><b>Không trùng:</b> camera quay 10 hình/giây, hai khung liền nhau gần như một. Gán cả hai là trả tiền hai lần.</li>
+    </ul>
+  </div>
+  <aside>Hai tính chất này có thể kéo ngược nhau, đó là cốt lõi của đề. Bài không huấn luyện mô hình, chỉ đánh giá chất lượng danh sách được chọn.</aside>
+</section>
+
+<section>
+  <h2>Chỉ chọn ảnh khó thì dễ chọn trùng</h2>
+  <p>Ví dụ: A1, A2, A3 là ba khung gần giống nhau. Chọn 3 trong 6 ảnh.</p>
+  <table>
+    <tr><th>Ảnh</th><td>A1</td><td>A2</td><td>A3</td><td>B1</td><td>C1</td><td>D1</td></tr>
+    <tr><th>Độ khó</th><td>0,95</td><td>0,94</td><td>0,93</td><td>0,85</td><td>0,80</td><td>0,10</td></tr>
+  </table>
+  <div class="grow">
+    <table>
+      <tr><th>Cách chọn</th><th>Kết quả</th><th>Mẫu khó</th><th>Số cảnh</th><th>Cặp gần trùng</th></tr>
+      <tr><td>Chỉ độ khó</td><td>A1, A2, A3</td><td>3/3</td><td>1</td><td>3/3</td></tr>
+      <tr><td>Chỉ đa dạng</td><td>A1, B1, D1</td><td>2/3</td><td>3</td><td>0/3</td></tr>
+      <tr class="hit"><td>Khó và đa dạng</td><td>A1, B1, C1</td><td>3/3</td><td>3</td><td>0/3</td></tr>
+    </table>
+    <p class="note">Số liệu minh họa tự dựng, không phải kết quả thí nghiệm.</p>
+  </div>
+  <aside>Ví dụ này do em dựng để giải thích. Dữ liệu thật có thể không đẹp như vậy.</aside>
+</section>
+
+<section>
+  <h2>Câu hỏi và giả thuyết</h2>
+  <div class="box teal"><p class="big" style="margin:0">Với cùng kho và cùng 20 ảnh, chọn theo “đa dạng + khó” có phủ nhiều cảnh hơn, ít cặp gần trùng hơn chọn ngẫu nhiên không? Tỷ lệ mẫu khó thay đổi ra sao?</p></div>
+  <div class="grow">
+    <ul>
+      <li><b>Giả thuyết:</b> ít cặp gần trùng hơn, nhiều cảnh hơn, mẫu khó không giảm.</li>
+      <li><b>Đối chứng (baseline):</b> chọn ngẫu nhiên, seed 16.</li>
+      <li><b>Đề xuất (proposed):</b> chia kho thành 20 cụm, mỗi cụm lấy ảnh khó nhất.</li>
+      <li><b>Nếu giả thuyết sai:</b> vẫn báo đúng số đo được.</li>
+    </ul>
+  </div>
+  <aside>Các luật này được ghi trong submission.json trước khi chọn ảnh, để không chỉnh theo kết quả.</aside>
+</section>
+
+<section>
+  <h2>Pipeline: hai nhánh, một kho, một luật chấm</h2>
+  <div class="grow">
+  <svg class="flow" viewBox="0 0 1136 500" role="img" aria-label="Sơ đồ pipeline">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#566872"/></marker></defs>
+    <g fill="#fff" stroke="#cbd5d9" stroke-width="2">
+      <rect x="368" y="4" width="400" height="56" rx="9"/>
+      <rect x="20" y="112" width="300" height="56" rx="9"/>
+      <rect x="418" y="112" width="300" height="56" rx="9"/>
+    </g>
+    <rect x="816" y="112" width="300" height="56" rx="9" fill="#fbeedd" stroke="#b4560b" stroke-width="2"/>
+    <rect x="20" y="218" width="300" height="56" rx="9" fill="#fff" stroke="#cbd5d9" stroke-width="2"/>
+    <rect x="219" y="320" width="300" height="56" rx="9" fill="#dfeeec" stroke="#0b6b6b" stroke-width="2"/>
+    <rect x="368" y="430" width="400" height="62" rx="9" fill="#fff" stroke="#17252f" stroke-width="2"/>
+    <g stroke="#566872" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M440 60V86H170V110"/><path d="M568 60V110"/><path d="M696 60V86H966V110"/>
+      <path d="M170 168V216"/><path d="M170 274V298H310V318"/><path d="M568 168V298H428V318"/>
+      <path d="M369 376V403H468V428"/><path d="M966 168V403H668V428"/>
+    </g>
+    <text x="568" y="39">Kho ảnh KITTI đã kiểm quyền</text>
+    <text x="170" y="147">Embedding (ResNet50)</text>
+    <text x="568" y="147">Điểm khó (Faster R-CNN)</text>
+    <text x="966" y="147">Baseline: ngẫu nhiên 20</text>
+    <text x="170" y="253">K-means 20 cụm</text>
+    <text x="369" y="355">Proposed: khó nhất mỗi cụm</text>
+    <text x="568" y="468">Trộn, giấu tên cách, duyệt bằng mắt</text>
+  </svg>
+  </div>
+  <aside>Embedding và điểm khó tính độc lập. Bước chọn không đọc nhãn hay mã đoạn lái xe. Hai cách gặp lại ở cùng một bước duyệt.</aside>
+</section>
+
+<section>
+  <h2>Điểm khó: mô hình càng phân vân, điểm càng cao</h2>
+  <div class="formula">điểm khó = Σ ( 1 − |2s − 1| )</div>
+  <p><b>s</b> là độ tin cậy của mỗi khung phát hiện (người, xe đạp, ô tô, xe máy, xe buýt, xe tải), lấy từ 0,05 trở lên.</p>
+  <div class="grow">
+    <table>
+      <tr><th>Phát hiện</th><th>Độ tin cậy s</th><th>Đóng góp</th></tr>
+      <tr><td>Xe A: chắc chắn</td><td>1,00</td><td>0,0</td></tr>
+      <tr><td>Xe B</td><td>0,75</td><td>0,5</td></tr>
+      <tr><td>Người C: phân vân nhất</td><td>0,50</td><td>1,0</td></tr>
+      <tr class="hit"><td>Điểm khó của ảnh</td><td></td><td>1,5</td></tr>
+    </table>
+    <p class="note">Ví dụ minh họa. Giới hạn: lấy tổng nên thiên về ảnh có nhiều vật thể.</p>
+  </div>
+  <aside>Điểm này chỉ dùng để chọn. Mô hình thấy khó chưa chắc ảnh khó thật, nên mẫu khó phải do người xác minh.</aside>
+</section>
+
+<section>
+  <h2>Không dùng điểm của máy để chấm máy</h2>
+  <div class="two">
+    <div class="box"><h3>Luật chốt trước</h3><ul>
+      <li><b>Mẫu khó:</b> có xe hoặc người bị vật khác che một phần, vẫn nhận ra được.</li>
+      <li><b>Gần trùng:</b> cùng nơi, cùng góc nhìn, bố cục gần như không đổi.</li>
+      <li><b>Cảnh:</b> mã đoạn lái xe của KITTI.</li></ul></div>
+    <div class="box"><h3>Cách duyệt</h3><ul>
+      <li>Trộn ảnh, dùng mã ẩn, không hiện cách chọn.</li>
+      <li>Kiểm đủ 190 cặp mỗi cách.</li>
+      <li>Duyệt lại 10 ảnh và 20 cặp sau vài giờ để đo độ nhất quán.</li></ul></div>
+  </div>
+  <div class="grow"><p class="big">Ba chỉ số: <b>số cảnh</b>, <b>cặp gần trùng / 190</b>, <b>mẫu khó / 20</b>.</p></div>
+  <aside>Không đếm số cụm, vì mỗi cụm lấy một ảnh nên proposed sẽ tự động đạt tối đa. Giới hạn: chỉ có một người duyệt, và người duyệt biết thuật toán.</aside>
+</section>
+
+<section>
+  <h2>Công cụ đã xây xong</h2>
+  <table>
+    <tr><th>Bước</th><th>Tệp</th><th>Việc làm</th></tr>
+    <tr><td>1. Chuẩn bị kho</td><td><code>prepare.py</code></td><td>Trích ảnh, lập manifest, ghi xác nhận quyền</td></tr>
+    <tr><td>2. Chấm ảnh</td><td><code>features.py</code></td><td>Embedding và điểm khó</td></tr>
+    <tr><td>3. Chọn ảnh</td><td><code>choose.py</code></td><td>20 ảnh cho mỗi cách, chạy lại được</td></tr>
+    <tr><td>4. Duyệt ẩn danh</td><td><code>review.py</code></td><td>Trang bấm Y/N, xuất bảng minh chứng</td></tr>
+    <tr><td>5. Đánh giá</td><td><code>evaluate.py</code>, <code>validate.py</code></td><td>Tính chỉ số, soát định dạng bài nộp</td></tr>
+  </table>
+  <div class="grow"><p>Dữ liệu: KITTI Raw, camera <code>image_02</code>, 10 đoạn lái xe, lấy mỗi khung thứ 3.</p>
+  <p class="soft">Mã do trợ lý AI (Claude) viết theo thiết kế em duyệt.</p></div>
+  <aside>Em chọn phương án và duyệt thiết kế, kế hoạch. Phần mã do AI viết. Phần duyệt mắt và xác nhận quyền em tự làm. Nếu lớp có quy định dùng AI, em xin theo quy định đó.</aside>
+</section>
+
+<section>
+  <h2>Đã kiểm chứng đến đâu</h2>
+  <div class="two">
+    <div class="box teal"><h3>Đã kiểm</h3><ul>
+      <li>118/118 test tự động đạt.</li>
+      <li>Chạy hết bước 1 đến 5 bằng <b>ảnh giả</b> và trọng số ngẫu nhiên.</li>
+      <li>Một lượt rà soát riêng bằng AI: 8 lỗi quan trọng, đã sửa và có test.</li>
+      <li>KITTI thật, đoạn 0048: trích đúng 8 ảnh, cả 8 mở được, 1242×375.</li></ul></div>
+    <div class="box amber"><h3>Chưa kiểm</h3><ul>
+      <li>Trọng số mô hình thật trên ảnh KITTI.</li>
+      <li>9 đoạn KITTI còn lại.</li>
+      <li>Kho có đủ ảnh khó và cặp gần trùng để so sánh hay không.</li>
+      <li>Giả thuyết: <b>chưa có số liệu nào</b>.</li></ul></div>
+  </div>
+  <aside>Test đạt nghĩa là công cụ chạy đúng như thiết kế. Nó chưa nói gì về việc cách đề xuất có tốt hơn ngẫu nhiên hay không.</aside>
+</section>
+
+<section>
+  <h2>Một lỗi đã gặp: ResNet chỉ nhìn 29% bề ngang ảnh</h2>
+  <svg class="flow" viewBox="0 0 1136 250" role="img" aria-label="Phần ảnh mô hình nhìn thấy trước và sau khi sửa">
+    <text x="60" y="66">Trước</text><rect x="130" y="20" width="980" height="80" fill="#e4e8e8" stroke="#cbd5d9"/>
+    <rect x="478" y="20" width="284" height="80" fill="#fbeedd" stroke="#b4560b" stroke-width="2"/><text x="620" y="67">nhìn thấy 29%</text>
+    <text x="304" y="67">bị cắt</text><text x="936" y="67">bị cắt</text>
+    <text x="60" y="186">Sau</text><rect x="130" y="140" width="980" height="80" fill="#dfeeec" stroke="#0b6b6b" stroke-width="2"/><text x="620" y="187">nhìn thấy toàn bộ ảnh</text>
+  </svg>
+  <ul>
+    <li><b>Nguyên nhân:</b> tiền xử lý mặc định cắt phần giữa, còn ảnh KITTI rất dẹt (1242×375).</li>
+    <li><b>Hậu quả nếu không sửa:</b> hai ảnh khác nhau ở hai bên đường có thể bị coi là giống nhau.</li>
+    <li><b>Cách sửa:</b> thu nhỏ giữ tỷ lệ, không cắt, và thêm test để lỗi không quay lại.</li>
+  </ul>
+  <aside>Đây là lỗi cài đặt phát hiện khi làm, chưa phải ca sai từ kết quả thí nghiệm. Ca sai thật sẽ có sau khi chọn và duyệt ảnh.</aside>
+</section>
+
+<section>
+  <h2>Demo: trích ảnh từ KITTI thật</h2>
+  <div class="grow">
+    <p>1. Trích đoạn 0048, kỳ vọng thấy <b>Đã trích 8 ảnh</b>:</p>
+    <pre>python src/prepare.py extract "$HOME\Downloads\2011_09_26_drive_0048_sync.zip"</pre>
+    <p>2. Chạy toàn bộ test, kỳ vọng <b>118 passed</b>:</p>
+    <pre>python -m pytest tests -q -W ignore</pre>
+    <p>3. Mở <code>submission.json</code>: K, seed và các luật đã chốt trước khi chọn ảnh.</p>
+  </div>
+  <aside>Chạy trong PowerShell ở thư mục C. Giữ lại zip 0048 và đóng trình xem ảnh trước khi chạy. Chạy lại lệnh extract là an toàn, nó ghi lại đúng 8 ảnh đó.</aside>
+</section>
+
+<section>
+  <h2>Giới hạn và bước tiếp theo</h2>
+  <div class="two">
+    <div class="box amber"><h3>Giới hạn đã biết</h3><ul>
+      <li>Cụm toàn ảnh dễ vẫn chiếm một suất.</li>
+      <li>Ngẫu nhiên có thể đã phủ gần hết 10 đoạn, nên số cảnh có thể chênh ít.</li>
+      <li>Một người duyệt, mẫu nhỏ, không kết luận thống kê.</li></ul></div>
+    <div class="box"><h3>Việc còn lại</h3><ol>
+      <li>Tải 9 đoạn KITTI, xác nhận quyền dùng.</li>
+      <li>Chấm điểm và chọn 20 ảnh mỗi cách.</li>
+      <li>Duyệt mắt hai lượt.</li>
+      <li>Tính chỉ số, phân tích ca sai, viết báo cáo.</li></ol></div>
+  </div>
+  <div class="grow"><p class="big">Bài toán và luật so sánh đã chốt, công cụ đã sẵn sàng. Còn thiếu dữ liệu và phần duyệt để trả lời câu hỏi.</p></div>
+  <aside>Em xin góp ý của thầy về định nghĩa mẫu khó và gần trùng trước khi em chọn ảnh, vì sau đó các luật sẽ không đổi nữa.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script>
+  const slides = [...document.querySelectorAll("section")];
+  const stage = document.getElementById("stage"), notes = document.getElementById("notes");
+  slides.forEach((s, i) => {
+    const p = document.createElement("div");
+    p.className = "page";
+    p.textContent = `${i + 1} / ${slides.length}`;
+    s.append(p);
+  });
+  let at = 0;
+  function go(i) {
+    at = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, n) => s.classList.toggle("on", n === at));
+    notes.textContent = slides[at].querySelector("aside").textContent;
+    history.replaceState(null, "", "#" + (at + 1));
+  }
+  function fit() {
+    const k = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = `scale(${k}) translate(-50%, -50%)`;
+  }
+  addEventListener("resize", fit);
+  addEventListener("hashchange", () => go((parseInt(location.hash.slice(1)) || 1) - 1));
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (["arrowright", "pagedown", " ", "enter"].includes(k)) { e.preventDefault(); go(at + 1); }
+    else if (["arrowleft", "pageup", "backspace"].includes(k)) { e.preventDefault(); go(at - 1); }
+    else if (k === "home") go(0);
+    else if (k === "end") go(slides.length - 1);
+    else if (k === "n") notes.classList.toggle("on");
+    else if (k === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  stage.addEventListener("click", e => go(at + (e.clientX < innerWidth / 3 ? -1 : 1)));
+  fit();
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
